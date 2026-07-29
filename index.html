@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quarry — Sponsorship & Grant Contact Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root{
+    --bg:#F6F7F3;
+    --panel:#FFFFFF;
+    --border:#DDE2DB;
+    --border-strong:#C4CBC0;
+    --ink:#161A17;
+    --ink-soft:#5B655D;
+    --ink-faint:#8B948C;
+    --accent:#0E6E63;
+    --accent-soft:#E3F0ED;
+    --accent-ink:#08433C;
+    --high:#1E7F4C;
+    --high-soft:#E6F3EB;
+    --medium:#A9711A;
+    --medium-soft:#FBF0DE;
+    --low:#AE3B34;
+    --low-soft:#FBE9E7;
+    --radius:10px;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+    --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px;}
+
+  .masthead{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:22px;border-bottom:2px solid var(--ink);padding-bottom:18px;}
+  .masthead h1{font-family:var(--display);font-size:30px;font-weight:700;margin:0 0 4px;letter-spacing:-0.01em;display:flex;align-items:center;gap:10px;}
+  .masthead p{margin:0;color:var(--ink-soft);font-size:14px;max-width:520px;line-height:1.5;}
+  .mark{width:30px;height:30px;flex-shrink:0;}
+
+  .stat-strip{display:flex;gap:0;font-family:var(--mono);font-size:12px;color:var(--ink-soft);}
+  .stat-strip div{padding:0 14px;border-left:1px solid var(--border-strong);text-align:right;}
+  .stat-strip div:first-child{border-left:none;padding-left:0;}
+  .stat-strip b{display:block;font-size:20px;font-family:var(--display);color:var(--ink);font-weight:600;}
+
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+  .panel h3{font-family:var(--display);font-size:15px;margin:0 0 14px;}
+
+  .dropzone{border:2px dashed var(--border-strong);border-radius:var(--radius);padding:32px 20px;text-align:center;cursor:pointer;transition:border-color .15s, background .15s;position:relative;}
+  .dropzone:hover, .dropzone.drag{border-color:var(--accent);background:var(--accent-soft);}
+  .dropzone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .dropzone .dz-title{font-family:var(--display);font-weight:600;font-size:16px;margin-bottom:4px;}
+  .dropzone .dz-sub{color:var(--ink-soft);font-size:13px;}
+
+  .file-chip{display:flex;align-items:center;justify-content:space-between;background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent-ink);}
+  .file-chip button{background:none;border:none;color:var(--accent-ink);text-decoration:underline;cursor:pointer;font-size:13px;font-family:var(--sans);}
+
+  .field-row{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap;align-items:flex-end;}
+  .field-row label{font-size:12px;color:var(--ink-soft);display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px;}
+  .field-row input, .field-row select{font-family:var(--mono);font-size:13px;padding:7px 10px;border-radius:6px;border:1px solid var(--border-strong);background:#fff;color:var(--ink);width:100%;}
+  .field-row input[type="number"]{font-family:var(--mono);}
+
+  .btn{font-family:var(--sans);font-weight:600;font-size:14px;padding:10px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;transition:opacity .15s, transform .1s;}
+  .btn:hover{opacity:.88;}
+  .btn:active{transform:scale(.98);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn.secondary{background:#fff;color:var(--ink);border-color:var(--border-strong);}
+  .btn.secondary:hover{border-color:var(--ink);}
+  .btn.ghost{background:transparent;color:var(--ink-soft);border-color:transparent;}
+  .btn.ghost:hover{color:var(--ink);background:#f0f0f0;}
+  .btn:focus-visible, select:focus-visible, input:focus-visible, .dropzone:focus-within{outline:2px solid var(--accent);outline-offset:2px;}
+
+  .action-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap;}
+  .progress-track{flex:1;min-width:140px;height:6px;background:var(--border);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);width:0%;transition:width .25s;}
+  .progress-label{font-family:var(--mono);font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+
+  .note{font-size:12px;color:var(--ink-faint);line-height:1.5;margin-top:10px;}
+  .note strong{color:var(--ink-soft);}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{text-align:left;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);border-bottom:1px solid var(--border-strong);padding:8px 10px;font-weight:600;}
+  tbody td{padding:10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tbody tr.row-main{cursor:pointer;}
+  tbody tr.row-main:hover{background:#FAFBF9;}
+  .company-cell{font-weight:600;}
+  .domain-cell{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);}
+  .email-cell{font-family:var(--mono);font-size:12.5px;}
+
+  .status-pending{color:var(--ink-faint);font-size:12px;font-family:var(--mono);}
+  .status-running{color:var(--accent);font-size:12px;font-family:var(--mono);display:flex;align-items:center;gap:6px;}
+  .status-error{color:var(--low);font-size:12px;font-family:var(--mono);}
+  .status-cached{color:var(--high);font-size:12px;font-family:var(--mono);}
+
+  .ping{width:8px;height:8px;border-radius:50%;background:var(--accent);position:relative;flex-shrink:0;}
+  .ping::before{content:'';position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:ping 1.2s cubic-bezier(0,0,.2,1) infinite;}
+  @keyframes ping{0%{transform:scale(1);opacity:.7;}100%{transform:scale(2.6);opacity:0;}}
+  @media (prefers-reduced-motion: reduce){.ping::before{animation:none;}}
+
+  .signal{display:inline-flex;align-items:flex-end;gap:2px;height:14px;}
+  .signal span{width:3px;display:block;border-radius:1px;background:var(--border-strong);}
+  .signal span:nth-child(1){height:5px;}
+  .signal span:nth-child(2){height:9px;}
+  .signal span:nth-child(3){height:14px;}
+  .signal.high span{background:var(--high);}
+  .signal.medium span:nth-child(1),.signal.medium span:nth-child(2){background:var(--medium);}
+  .signal.low span:nth-child(1){background:var(--low);}
+
+  .conf-label{font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.03em;}
+  .conf-wrap{display:flex;align-items:center;gap:7px;}
+  .conf-wrap.high .conf-label{color:var(--high);}
+  .conf-wrap.medium .conf-label{color:var(--medium);}
+  .conf-wrap.low .conf-label{color:var(--low);}
+
+  .detail-row td{background:#FAFBF9;padding:14px 16px;border-bottom:1px solid var(--border);}
+  .detail-row{display:none;}
+  .detail-row.open{display:table-row;}
+  .cand-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+  .cand{display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap;}
+  .cand .cand-email{font-family:var(--mono);min-width:210px;}
+  .cand .cand-basis{color:var(--ink-soft);font-size:12.5px;flex:1;min-width:200px;}
+  .notes-line{font-size:12.5px;color:var(--ink-soft);font-style:italic;margin-top:6px;}
+  .badge-domain-conf{font-family:var(--mono);font-size:11px;color:var(--ink-faint);}
+  .role-badge{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent-ink);flex-shrink:0;}
+  .source-link{font-family:var(--mono);font-size:11px;color:var(--accent);word-break:break-all;}
+
+  .empty-state{text-align:center;padding:40px 20px;color:var(--ink-faint);font-size:13px;}
+
+  .banner{display:none;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;padding:12px 14px;font-size:13px;margin-bottom:14px;border:1px solid;}
+  .banner.show{display:flex;}
+  .banner.info{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);}
+  .banner.error{background:var(--low-soft);border-color:var(--low);color:var(--low);}
+  .banner.warn{background:var(--medium-soft);border-color:var(--medium);color:var(--medium);}
+  .banner button{background:none;border:1px solid currentColor;border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;color:inherit;font-family:var(--sans);}
+  .banner .banner-actions{display:flex;gap:8px;flex-shrink:0;}
+
+  .config-toggle{font-size:12px;color:var(--ink-faint);cursor:pointer;text-decoration:underline;margin-top:8px;display:inline-block;}
+  #advancedConfig{display:none;}
+  #advancedConfig.open{display:block;}
+
+  .tag{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:4px;background:#f0f0f0;color:var(--ink-soft);}
+
+  ::selection{background:var(--accent-soft);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div>
+      <h1>
+        <svg class="mark" viewBox="0 0 32 32" fill="none">
+          <circle cx="14" cy="14" r="9" stroke="#161A17" stroke-width="2.4"/>
+          <line x1="20.5" y1="20.5" x2="28" y2="28" stroke="#161A17" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="3" fill="#0E6E63"/>
+        </svg>
+        Quarry
+      </h1>
+      <p>Upload a list of companies. Quarry researches each one live on the web and returns the best sponsorship, grant, CSR, and philanthropy contact emails — ranked by evidence.</p>
+    </div>
+    <div class="stat-strip" id="statStrip" style="display:none;">
+      <div><b id="statTotal">0</b>rows</div>
+      <div><b id="statHigh">0</b>high conf</div>
+      <div><b id="statDone">0</b>resolved</div>
+      <div><b id="statCached">0</b>cached</div>
+    </div>
+  </div>
+
+  <div class="banner error" id="errorBanner">
+    <span id="errorBannerText"></span>
+    <div class="banner-actions"><button id="errorBannerDismiss">Dismiss</button></div>
+  </div>
+  <div class="banner warn" id="warnBanner">
+    <span id="warnBannerText"></span>
+    <div class="banner-actions"><button id="warnBannerDismiss">Dismiss</button></div>
+  </div>
+  <div class="banner info" id="confirmBanner">
+    <span id="confirmBannerText"></span>
+    <div class="banner-actions">
+      <button id="confirmBannerYes">Continue</button>
+      <button id="confirmBannerNo">Cancel</button>
+    </div>
+  </div>
+
+  <div class="panel" id="configPanel">
+    <h3>API Configuration</h3>
+    <div class="field-row">
+      <label>Anthropic API Key
+        <input type="password" id="apiKey" placeholder="sk-ant-api03-..." autocomplete="off">
+      </label>
+      <label>API Base URL
+        <input type="text" id="apiBase" value="https://api.anthropic.com/v1" placeholder="https://api.anthropic.com/v1">
+      </label>
+      <label>Model
+        <input type="text" id="modelName" value="claude-3-5-sonnet-20241022" placeholder="claude-3-5-sonnet-20241022">
+      </label>
+    </div>
+    <div class="field-row">
+      <label>Concurrent requests
+        <input type="number" id="concurrency" value="2" min="1" max="5">
+      </label>
+      <label>Delay between starts (ms)
+        <input type="number" id="startDelay" value="500" min="0" max="5000" step="100">
+      </label>
+      <label>Max retries
+        <input type="number" id="maxRetries" value="2" min="0" max="5">
+      </label>
+    </div>
+    <span class="config-toggle" id="configToggle">Show file column mapping</span>
+    <div id="advancedConfig">
+      <div class="field-row" id="colConfig" style="margin-top:14px;">
+        <label>Company name column
+          <select id="companyCol"></select>
+        </label>
+        <label>Known domain column (optional)
+          <select id="domainCol"></select>
+        </label>
+      </div>
+    </div>
+    <div class="action-row" style="margin-top:14px;">
+      <button class="btn secondary" id="testApiBtn">Test API</button>
+      <button class="btn secondary" id="clearCacheBtn">Clear Cache</button>
+      <button class="btn secondary" id="resumeBtn" style="display:none;">Resume Previous Session</button>
+    </div>
+    <div class="note"><strong>CORS note:</strong> Anthropic's API blocks browser CORS. Use a proxy (e.g., <code>/proxy/v1/messages</code>) or disable CORS for local files. Your API key is stored only in your browser's localStorage.</div>
+  </div>
+
+  <div class="panel" id="uploadPanel">
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" accept=".csv" />
+      <div class="dz-title">Drop a CSV here, or click to choose one</div>
+      <div class="dz-sub">One row per company. A "company" or "name" column is picked up automatically.</div>
+    </div>
+    <div id="fileChipHolder"></div>
+    <div class="action-row" id="actionRow" style="display:none;">
+      <button class="btn" id="startBtn">Start hunt</button>
+      <button class="btn secondary" id="stopBtn" style="display:none;">Stop</button>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 0</div>
+      <button class="btn secondary" id="exportBtn" style="display:none;">Export CSV</button>
+      <button class="btn secondary" id="exportJsonBtn" style="display:none;">Export JSON</button>
+    </div>
+    <div class="note">Quarry targets sponsorship, grants, CSR, and foundation inboxes — not generic sales or support. Results come from live web research. <strong>High</strong> = published on a sponsorship/grant page. <strong>Medium</strong> = strong pattern or adjacent contact. <strong>Low</strong> = fallback guess.</div>
+  </div>
+
+  <div class="panel" id="resultsPanel" style="display:none;padding:0;overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:20%">Company</th>
+          <th style="width:16%">Domain</th>
+          <th style="width:26%">Best email</th>
+          <th style="width:14%">Confidence</th>
+          <th style="width:24%">Status</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" id="emptyState">No file loaded yet.</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // --- DOM refs ---
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const fileChipHolder = document.getElementById('fileChipHolder');
+  const colConfig = document.getElementById('colConfig');
+  const companyColSel = document.getElementById('companyCol');
+  const domainColSel = document.getElementById('domainCol');
+  const actionRow = document.getElementById('actionRow');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const exportJsonBtn = document.getElementById('exportJsonBtn');
+  const progressFill = document.getElementById('progressFill');
+  const progressLabel = document.getElementById('progressLabel');
+  const resultsPanel = document.getElementById('resultsPanel');
+  const resultsBody = document.getElementById('resultsBody');
+  const emptyState = document.getElementById('emptyState');
+  const statStrip = document.getElementById('statStrip');
+  const statTotal = document.getElementById('statTotal');
+  const statHigh = document.getElementById('statHigh');
+  const statDone = document.getElementById('statDone');
+  const statCached = document.getElementById('statCached');
+
+  const apiKeyInput = document.getElementById('apiKey');
+  const apiBaseInput = document.getElementById('apiBase');
+  const modelNameInput = document.getElementById('modelName');
+  const concurrencyInput = document.getElementById('concurrency');
+  const startDelayInput = document.getElementById('startDelay');
+  const maxRetriesInput = document.getElementById('maxRetries');
+
+  const errorBanner = document.getElementById('errorBanner');
+  const errorBannerText = document.getElementById('errorBannerText');
+  const warnBanner = document.getElementById('warnBanner');
+  const warnBannerText = document.getElementById('warnBannerText');
+  const confirmBanner = document.getElementById('confirmBanner');
+  const confirmBannerText = document.getElementById('confirmBannerText');
+
+  // --- State ---
+  let headers = [];
+  let rawRows = [];
+  let rows = [];
+  let cancelled = false;
+  let running = false;
+  let renderQueued = false;
+  let sessionStartTime = 0;
+
+  const LS_CONFIG = 'quarry_config_v1';
+  const LS_CACHE = 'quarry_cache_v2';
+  const LS_SESSION = 'quarry_session_v2';
+
+  // --- Config persistence ---
+  function loadConfig(){
+    try{
+      const c = JSON.parse(localStorage.getItem(LS_CONFIG) || '{}');
+      if(c.apiKey) apiKeyInput.value = c.apiKey;
+      if(c.apiBase) apiBaseInput.value = c.apiBase;
+      if(c.model) modelNameInput.value = c.model;
+      if(c.concurrency) concurrencyInput.value = c.concurrency;
+      if(c.startDelay) startDelayInput.value = c.startDelay;
+      if(c.maxRetries != null) maxRetriesInput.value = c.maxRetries;
+    }catch(_){}
+  }
+  function saveConfig(){
+    localStorage.setItem(LS_CONFIG, JSON.stringify({
+      apiKey: apiKeyInput.value,
+      apiBase: apiBaseInput.value,
+      model: modelNameInput.value,
+      concurrency: concurrencyInput.value,
+      startDelay: startDelayInput.value,
+      maxRetries: maxRetriesInput.value
+    }));
+  }
+  [apiKeyInput, apiBaseInput, modelNameInput, concurrencyInput, startDelayInput, maxRetriesInput].forEach(el => {
+    el.addEventListener('change', saveConfig);
+  });
+
+  // --- Cache ---
+  function cacheKey(company, domainHint){
+    return `${company.toLowerCase().trim()}|${(domainHint||'').toLowerCase().trim()}`;
+  }
+  function getCache(){
+    try{ return JSON.parse(localStorage.getItem(LS_CACHE) || '{}'); }
+    catch(_){ return {}; }
+  }
+  function setCache(key, result){
+    const c = getCache();
+    c[key] = { result, ts: Date.now() };
+    try{ localStorage.setItem(LS_CACHE, JSON.stringify(c)); }
+    catch(e){
+      // If quota exceeded, clear old entries
+      const keys = Object.keys(c).sort((a,b) => (c[a].ts||0) - (c[b].ts||0));
+      for(let i=0;i<Math.min(keys.length, 50);i++) delete c[keys[i]];
+      c[key] = { result, ts: Date.now() };
+      localStorage.setItem(LS_CACHE, JSON.stringify(c));
+    }
+  }
+  function getCached(company, domainHint){
+    const c = getCache();
+    const entry = c[cacheKey(company, domainHint)];
+    if(entry && Date.now() - entry.ts < 30 * 24 * 60 * 60 * 1000) return entry.result;
+    return null;
+  }
+  function clearCache(){
+    localStorage.removeItem(LS_CACHE);
+    showWarn('Cache cleared.');
+    updateStats();
+  }
+
+  // --- Session persistence ---
+  function saveSession(){
+    if(!rows.length){ localStorage.removeItem(LS_SESSION); return; }
+    localStorage.setItem(LS_SESSION, JSON.stringify({
+      headers,
+      rawRows,
+      rows: rows.map(r => ({ company: r.company, domainHint: r.domainHint, status: r.status, result: r.result, error: r.error })),
+      companyCol: companyColSel.value,
+      domainCol: domainColSel.value,
+      ts: Date.now()
+    }));
+  }
+  function loadSession(){
+    try{
+      const s = JSON.parse(localStorage.getItem(LS_SESSION) || 'null');
+      if(!s || !s.rows || !s.rows.length) return false;
+      if(Date.now() - s.ts > 7 * 24 * 60 * 60 * 1000){ localStorage.removeItem(LS_SESSION); return false; }
+      headers = s.headers || [];
+      rawRows = s.rawRows || [];
+      rows = s.rows.map(r => ({ ...r, status: r.status === 'running' ? 'pending' : r.status }));
+      companyColSel.innerHTML = '';
+      domainColSel.innerHTML = '<option value="">None</option>';
+      headers.forEach(h => {
+        companyColSel.innerHTML += `<option value="${h}">${h}</option>`;
+        domainColSel.innerHTML += `<option value="${h}">${h}</option>`;
+      });
+      companyColSel.value = s.companyCol || headers[0] || '';
+      domainColSel.value = s.domainCol || '';
+      rebuildFileChip();
+      colConfig.style.display = 'flex';
+      actionRow.style.display = 'flex';
+      emptyState.style.display = 'none';
+      resultsPanel.style.display = 'block';
+      renderTable();
+      updateStats();
+      return true;
+    }catch(e){
+      localStorage.removeItem(LS_SESSION);
+      return false;
+    }
+  }
+  function clearSession(){
+    localStorage.removeItem(LS_SESSION);
+  }
+  function rebuildFileChip(){
+    fileChipHolder.innerHTML = '';
+    const chip = document.createElement('div');
+    chip.className = 'file-chip';
+    chip.innerHTML = `<span>Previous session — ${rawRows.length} rows (${rows.filter(r=>r.status==='done'||r.status==='error').length} resolved)</span>`;
+    const clearBtn = document.createElement('button');
+    clearBtn.textContent = 'Remove';
+    clearBtn.onclick = resetAll;
+    chip.appendChild(clearBtn);
+    fileChipHolder.appendChild(chip);
+  }
+
+  // --- Banners ---
+  function showError(msg){
+    errorBannerText.textContent = msg;
+    errorBanner.classList.add('show');
+  }
+  function showWarn(msg){
+    warnBannerText.textContent = msg;
+    warnBanner.classList.add('show');
+  }
+  document.getElementById('errorBannerDismiss').addEventListener('click', () => errorBanner.classList.remove('show'));
+  document.getElementById('warnBannerDismiss').addEventListener('click', () => warnBanner.classList.remove('show'));
+
+  function askConfirm(msg){
+    return new Promise((resolve) => {
+      confirmBannerText.textContent = msg;
+      confirmBanner.classList.add('show');
+      const yesBtn = document.getElementById('confirmBannerYes');
+      const noBtn = document.getElementById('confirmBannerNo');
+      function cleanup(result){
+        confirmBanner.classList.remove('show');
+        yesBtn.removeEventListener('click', onYes);
+        noBtn.removeEventListener('click', onNo);
+        resolve(result);
+      }
+      function onYes(){ cleanup(true); }
+      function onNo(){ cleanup(false); }
+      yesBtn.addEventListener('click', onYes);
+      noBtn.addEventListener('click', onNo);
+    });
+  }
+
+  // --- UI toggles ---
+  document.getElementById('configToggle').addEventListener('click', function(){
+    const el = document.getElementById('advancedConfig');
+    el.classList.toggle('open');
+    this.textContent = el.classList.contains('open') ? 'Hide file column mapping' : 'Show file column mapping';
+  });
+
+  // --- CSV handling ---
+  function guessColumn(candidates, hs){
+    const lower = hs.map(h => h.toLowerCase());
+    for(const c of candidates){
+      const idx = lower.findIndex(h => h === c);
+      if(idx !== -1) return idx;
+    }
+    for(const c of candidates){
+      const idx = lower.findIndex(h => h.includes(c));
+      if(idx !== -1) return idx;
+    }
+    return -1;
+  }
+
+  function handleFile(file){
+    if(!file) return;
+    if(typeof Papa === 'undefined'){
+      showError('CSV parser failed to load. Check your connection and reload.');
+      return;
+    }
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: function(res){
+        headers = res.meta.fields || [];
+        rawRows = res.data;
+        fileChipHolder.innerHTML = '';
+        const chip = document.createElement('div');
+        chip.className = 'file-chip';
+        chip.innerHTML = `<span>${file.name} — ${rawRows.length} rows</span>`;
+        const clearBtn = document.createElement('button');
+        clearBtn.textContent = 'Remove';
+        clearBtn.onclick = resetAll;
+        chip.appendChild(clearBtn);
+        fileChipHolder.appendChild(chip);
+
+        companyColSel.innerHTML = '';
+        domainColSel.innerHTML = '<option value="">None</option>';
+        headers.forEach(h => {
+          companyColSel.innerHTML += `<option value="${h}">${h}</option>`;
+          domainColSel.innerHTML += `<option value="${h}">${h}</option>`;
+        });
+        const companyGuessIdx = guessColumn(['company','company name','organization','business','account','name'], headers);
+        const domainGuessIdx = guessColumn(['domain','website','url','site','homepage'], headers);
+        companyColSel.selectedIndex = companyGuessIdx !== -1 ? companyGuessIdx : 0;
+        if(domainGuessIdx !== -1) domainColSel.value = headers[domainGuessIdx];
+
+        colConfig.style.display = 'flex';
+        actionRow.style.display = 'flex';
+        emptyState.style.display = 'none';
+        resultsPanel.style.display = 'none';
+        exportBtn.style.display = 'none';
+        exportJsonBtn.style.display = 'none';
+        progressFill.style.width = '0%';
+        progressLabel.textContent = `0 / ${rawRows.length}`;
+        statStrip.style.display = 'none';
+        clearSession();
+      },
+      error: function(err){
+        showError('Could not parse that CSV: ' + err.message);
+      }
+    });
+  }
+
+  function resetAll(){
+    headers = []; rawRows = []; rows = []; cancelled = true; running = false;
+    fileChipHolder.innerHTML = '';
+    colConfig.style.display = 'none';
+    actionRow.style.display = 'none';
+    resultsPanel.style.display = 'none';
+    emptyState.style.display = 'block';
+    statStrip.style.display = 'none';
+    fileInput.value = '';
+    clearSession();
+  }
+
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault(); dropzone.classList.remove('drag');
+    if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+  // --- Table rendering (incremental) ---
+  const rowEls = new Map(); // index -> {main, detail}
+
+  function confClass(c){
+    if(c === 'high') return 'high';
+    if(c === 'medium') return 'medium';
+    return 'low';
+  }
+  function signalHtml(conf){
+    const cls = confClass(conf);
+    return `<div class="conf-wrap ${cls}"><div class="signal ${cls}"><span></span><span></span><span></span></div><span class="conf-label">${conf}</span></div>`;
+  }
+
+  function createRowElements(r, i){
+    const tr = document.createElement('tr');
+    tr.className = 'row-main';
+    tr.id = 'row-main-' + i;
+
+    const detail = document.createElement('tr');
+    detail.className = 'detail-row';
+    detail.id = 'detail-' + i;
+
+    tr.addEventListener('click', () => detail.classList.toggle('open'));
+
+    const td = document.createElement('td');
+    td.colSpan = 5;
+    detail.appendChild(td);
+
+    return { main: tr, detail: td, detailRow: detail };
+  }
+
+  function updateRowDOM(r, i){
+    let els = rowEls.get(i);
+    if(!els){
+      els = createRowElements(r, i);
+      rowEls.set(i, els);
+      resultsBody.appendChild(els.main);
+      resultsBody.appendChild(els.detailRow);
+    }
+
+    const domainTxt = r.result && r.result.domain ? r.result.domain : '—';
+    const best = r.result && r.result.candidates && r.result.candidates[0];
+    let statusHtml = '';
+    if(r.status === 'pending') statusHtml = '<span class="status-pending">queued</span>';
+    else if(r.status === 'running') statusHtml = '<span class="status-running"><span class="ping"></span>researching…</span>';
+    else if(r.status === 'error') statusHtml = `<span class="status-error">failed — ${escapeHtml(r.error || 'error')}</span>`;
+    else if(r.status === 'cached') statusHtml = '<span class="status-cached">cached · click to expand</span>';
+    else statusHtml = '<span style="font-size:12px;color:var(--ink-faint);font-family:var(--mono);">resolved · click to expand</span>';
+
+    els.main.innerHTML = `
+      <td class="company-cell">${escapeHtml(r.company)}</td>
+      <td class="domain-cell">${escapeHtml(domainTxt)}</td>
+      <td class="email-cell">${best ? escapeHtml(best.email) + (best.role && best.role !== 'generic' ? ` <span class="role-badge">${escapeHtml(best.role)}</span>` : '') : '—'}</td>
+      <td>${best ? signalHtml(best.confidence) : ''}</td>
+      <td>${statusHtml}</td>
+    `;
+
+    if(r.result){
+      let candHtml = (r.result.candidates || []).map(c =>
+        `<div class="cand">${signalHtml(c.confidence)}${c.role && c.role !== 'generic' ? `<span class="role-badge">${escapeHtml(c.role)}</span>` : ''}<span class="cand-email">${escapeHtml(c.email)}</span><span class="cand-basis">${escapeHtml(c.basis || '')}${c.source_url ? ` <a class="source-link" href="${escapeHtml(c.source_url)}" target="_blank" rel="noopener">${escapeHtml(c.source_url)}</a>` : ''}</span></div>`
+      ).join('');
+      els.detail.innerHTML = `<div class="cand-list">${candHtml}</div>
+        <div class="badge-domain-conf">domain confidence: ${r.result.domain_confidence || 'n/a'}</div>
+        ${r.result.notes ? `<div class="notes-line">${escapeHtml(r.result.notes)}</div>` : ''}`;
+    } else if(r.status === 'error'){
+      els.detail.innerHTML = `<div class="notes-line">${escapeHtml(r.error || 'Something went wrong.')}</div>`;
+    } else {
+      els.detail.innerHTML = `<div class="notes-line">Not resolved yet.</div>`;
+    }
+  }
+
+  function escapeHtml(str){
+    if(str == null) return '';
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function renderTable(){
+    if(renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => {
+      renderQueued = false;
+      if(!resultsBody.children.length){
+        rows.forEach((r, i) => updateRowDOM(r, i));
+      } else {
+        rows.forEach((r, i) => updateRowDOM(r, i));
+      }
+      updateStats();
+    });
+  }
+
+  function updateStats(){
+    const total = rows.length;
+    const done = rows.filter(r => r.status === 'done' || r.status === 'error' || r.status === 'cached').length;
+    const high = rows.filter(r => {
+      const best = r.result && r.result.candidates && r.result.candidates[0];
+      return best && best.confidence === 'high' && sponsorshipScore(best.email) >= 75;
+    }).length;
+    const cached = rows.filter(r => r.status === 'cached').length;
+    statTotal.textContent = total;
+    statHigh.textContent = high;
+    statDone.textContent = done;
+    statCached.textContent = cached;
+    statStrip.style.display = total ? 'flex' : 'none';
+    progressFill.style.width = total ? (done/total*100) + '%' : '0%';
+    progressLabel.textContent = `${done} / ${total}`;
+    saveSession();
+  }
+
+  // --- Scoring ---
+  const SPONSORSHIP_LOCAL_PARTS = [
+    { re: /^(sponsorship|sponsor|sponsors|sponsoring)s?$/i, role: 'sponsorship', score: 100 },
+    { re: /^(grants?|grantmaking|grant\.info)$/i, role: 'grants', score: 100 },
+    { re: /^(csr|corporate\.?responsibility|corporateresponsibility)$/i, role: 'csr', score: 95 },
+    { re: /^(philanthropy|philanthropic|giving|corporate\.?giving)$/i, role: 'philanthropy', score: 95 },
+    { re: /^(foundation|foundations)$/i, role: 'foundation', score: 90 },
+    { re: /^(community|communityrelations|community\.?relations)$/i, role: 'community', score: 85 },
+    { re: /^(socialimpact|impact|social\.?impact)$/i, role: 'social impact', score: 85 },
+    { re: /^(partnerships|partners|partner)$/i, role: 'partnerships', score: 80 },
+    { re: /^(donations?|donors?|fundraising)$/i, role: 'donations', score: 80 },
+    { re: /^(nonprofit|nonprofits|non-profit)$/i, role: 'nonprofit', score: 75 },
+    { re: /^(contributions|contributions\.?team)$/i, role: 'contributions', score: 75 }
+  ];
+  const GENERIC_LOCAL_PARTS = /^(info|contact|hello|support|sales|marketing|press|media|customerservice|help|admin|office|mail|enquiries|inquiries)$/i;
+
+  function inferRole(email){
+    const local = (email || '').split('@')[0].replace(/\+.*/, '');
+    for(const p of SPONSORSHIP_LOCAL_PARTS){
+      if(p.re.test(local)) return p.role;
+    }
+    if(GENERIC_LOCAL_PARTS.test(local)) return 'generic';
+    return 'other';
+  }
+  function sponsorshipScore(email){
+    const local = (email || '').split('@')[0].replace(/\+.*/, '');
+    for(const p of SPONSORSHIP_LOCAL_PARTS){
+      if(p.re.test(local)) return p.score;
+    }
+    if(GENERIC_LOCAL_PARTS.test(local)) return 10;
+    return 40;
+  }
+  function confidenceRank(c){
+    if(c === 'high') return 3;
+    if(c === 'medium') return 2;
+    return 1;
+  }
+
+  function rankSponsorshipCandidates(result){
+    if(!result || !result.candidates) return result;
+    result.candidates = result.candidates
+      .filter(c => c && c.email && c.email.includes('@'))
+      .map(c => ({
+        ...c,
+        role: c.role || inferRole(c.email),
+        source_url: c.source_url || ''
+      }))
+      .sort((a, b) => {
+        const confDiff = confidenceRank(b.confidence) - confidenceRank(a.confidence);
+        if(confDiff !== 0) return confDiff;
+        return sponsorshipScore(b.email) - sponsorshipScore(a.email);
+      });
+
+    const best = result.candidates[0];
+    if(best){
+      const roleScore = sponsorshipScore(best.email);
+      if(best.confidence === 'medium' && roleScore >= 85 && best.source_url){
+        best.confidence = 'high';
+        best.basis = (best.basis || '') + ' [Upgraded: sponsorship-specific address with cited source]';
+      }
+      if(best.confidence !== 'low' && GENERIC_LOCAL_PARTS.test(best.email.split('@')[0])){
+        const specific = result.candidates.find(c =>
+          sponsorshipScore(c.email) >= 75 && confidenceRank(c.confidence) >= confidenceRank('medium')
+        );
+        if(specific){
+          result.candidates = [specific, ...result.candidates.filter(c => c.email !== specific.email)];
+        } else if(best.confidence === 'high'){
+          best.confidence = 'medium';
+          best.basis = (best.basis || '') + ' [Downgraded: generic inbox, no sponsorship-specific address found]';
+        }
+      }
+    }
+    return result;
+  }
+
+  // --- JSON extraction (robust) ---
+  function extractJson(text){
+    let t = text.trim();
+    // Remove markdown fences
+    t = t.replace(/^```json\s*/i, '').replace(/^```/, '').replace(/```$/, '').trim();
+    // Find outermost braces
+    let depth = 0, start = -1, end = -1;
+    for(let i=0;i<t.length;i++){
+      if(t[i]==='{'){ if(depth===0) start=i; depth++; }
+      else if(t[i]==='}'){ depth--; if(depth===0){ end=i; break; } }
+    }
+    if(start!==-1 && end!==-1){
+      t = t.substring(start, end+1);
+    }
+    return JSON.parse(t);
+  }
+
+  // --- API client with retry ---
+  async function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  async function callAnthropic(prompt, maxTokens){
+    const apiKey = apiKeyInput.value.trim();
+    const base = apiBaseInput.value.trim().replace(/\/$/, '');
+    const model = modelNameInput.value.trim() || 'claude-3-5-sonnet-20241022';
+    const maxRetries = parseInt(maxRetriesInput.value, 10) || 2;
+
+    if(!apiKey) throw new Error('API key is required. Enter it in the API Configuration panel.');
+    if(!base) throw new Error('API Base URL is required.');
+
+    const body = {
+      model: model,
+      max_tokens: maxTokens,
+      messages: [{ role: "user", content: prompt }],
+      tools: [{ type: "web_search_20250305", name: "web_search" }]
+    };
+
+    let lastErr = null;
+    for(let attempt=0; attempt<=maxRetries; attempt++){
+      try{
+        const response = await fetch(`${base}/messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01"
+          },
+          body: JSON.stringify(body)
+        });
+        if(!response.ok){
+          const text = await response.text();
+          if(response.status === 401) throw new Error('API key rejected (401). Check your key.');
+          if(response.status === 429){
+            lastErr = new Error('Rate limited (429). Retrying…');
+            await sleep(1000 * Math.pow(2, attempt));
+            continue;
+          }
+          throw new Error(`API error ${response.status}: ${text.slice(0,200)}`);
+        }
+        const data = await response.json();
+        const fullText = (data.content || [])
+          .filter(b => b.type === 'text')
+          .map(b => b.text)
+          .join('\n');
+        return extractJson(fullText);
+      }catch(err){
+        lastErr = err;
+        if(attempt < maxRetries && !err.message.includes('API key') && !err.message.includes('rejected')){
+          await sleep(1000 * Math.pow(2, attempt));
+        } else {
+          break;
+        }
+      }
+    }
+    throw lastErr || new Error('Failed after retries');
+  }
+
+  async function testApi(){
+    try{
+      const result = await callAnthropic('Return ONLY this JSON: {"status":"ok","test":true}', 200);
+      if(result && result.status === 'ok'){
+        showWarn('API connection successful.');
+      } else {
+        showError('API responded but returned unexpected data.');
+      }
+    }catch(e){
+      showError('API test failed: ' + e.message);
+    }
+  }
+  document.getElementById('testApiBtn').addEventListener('click', testApi);
+  document.getElementById('clearCacheBtn').addEventListener('click', clearCache);
+
+  // --- Prompts (heavily optimized) ---
+  function buildSponsorshipPrompt(row){
+    const domainHintLine = row.domainHint
+      ? `Domain hint (verify, do not blindly trust): "${row.domainHint}"`
+      : '';
+    return `You are an expert researcher finding corporate sponsorship, grant, CSR, and philanthropy contacts.
+
+Company name: "${row.company}"
+${domainHintLine}
+
+TASK: Find the best email address(es) for SPONSORSHIP, GRANTS, CSR, PHILANTHROPY, or FOUNDATION outreach.
+
+SEARCH STRATEGY (execute all):
+1. Confirm the official domain. Search "${row.company} official website". Resolve name collisions by matching the exact company name.
+2. Search these specific targets:
+   - "${row.company} sponsorship contact email"
+   - "${row.company} grants application contact"
+   - "${row.company} CSR corporate responsibility contact"
+   - "${row.company} foundation giving email"
+   - "${row.company} community partnerships email"
+   - site:CONFIRMED_DOMAIN sponsorship OR grants OR csr OR philanthropy OR "community giving"
+3. Look for foundation sites: foundation.COMPANY.com, COMPANYfoundation.org, etc.
+4. Search PDFs: "${row.company} grant guidelines pdf", "${row.company} annual report csr pdf", "${row.company} 990 filing"
+5. Check press releases about community programs or sponsorships.
+
+EMAIL PRIORITY (highest to lowest):
+- sponsorship@, sponsors@, sponsoring@
+- grants@, grantmaking@, grant.info@
+- csr@, corporate.responsibility@, corporateresponsibility@
+- philanthropy@, philanthropic@, giving@, corporate.giving@
+- foundation@, foundations@
+- community@, communityrelations@, community.relations@
+- socialimpact@, impact@, social.impact@
+- partnerships@, partners@, partner@
+- donations@, donors@, fundraising@
+- contributions@, contributions.team@
+
+CONFIDENCE RULES (strict — err low):
+- "high": Email appears on an official sponsorship, grants, CSR, foundation, or philanthropy page with a URL you can cite; OR in an official PDF from the company/foundation.
+- "medium": Email local part matches sponsorship/grant conventions AND domain is confirmed, but only seen on a general contact page, staff directory, or indirect source; OR a named CSR/partnerships manager on an official page.
+- "low": Pattern inference with no direct publication, generic inbox fallback, or uncertain domain.
+
+RULES:
+- NEVER invent domains or emails.
+- NEVER return sales@, support@, info@, hello@, contact@ unless absolutely no alternative exists. If you must fallback, mark "low" and explain.
+- If only a web form exists, note that and return empty candidates.
+- If no sponsorship/grant channel exists, return empty candidates and explain.
+
+Return ONLY valid JSON, no markdown, no prose:
+{"company":"...","domain":"...","domain_confidence":"high|medium|low","candidates":[{"email":"...","confidence":"high|medium|low","role":"sponsorship|grants|csr|philanthropy|foundation|community|partnerships|donations|generic","basis":"one sentence citing where/how found","source_url":"https://..."}],"notes":"..."}
+
+List at most 5 candidates, best first. Include source_url whenever possible.`;
+  }
+
+  function buildVerificationPrompt(row, candidate){
+    return `Company: "${row.company}"
+Candidate email: ${candidate.email}
+Claimed role: ${candidate.role || inferRole(candidate.email)}
+Claimed basis: ${candidate.basis || 'none'}
+Source URL: ${candidate.source_url || 'none'}
+
+TASK: Verify this email is a real, published sponsorship/grant/CSR contact.
+
+Search for:
+- "${candidate.email}" on the company's domain and foundation sites
+- "${row.company}" sponsorship contact OR grants email OR CSR email
+- The specific source URL if provided
+
+Return ONLY JSON:
+{"verified": true|false, "confidence": "high|medium|low", "role": "...", "basis": "...", "source_url": "...", "notes": "..."}
+
+Rules:
+- verified=true only if you find direct publication on an official page or document.
+- Upgrade to high only with a citable official sponsorship/grant/CSR page.
+- If not verifiable, set verified=false and confidence="low".`;
+  }
+
+  async function verifyTopCandidate(row, result){
+    const top = result.candidates && result.candidates[0];
+    if(!top || top.confidence === 'high') return result;
+    // Skip verification if score is too low
+    if(sponsorshipScore(top.email) < 60) return result;
+
+    try{
+      const verification = await callAnthropic(buildVerificationPrompt(row, top), 600);
+      if(verification.verified){
+        top.confidence = verification.confidence || top.confidence;
+        top.role = verification.role || top.role;
+        top.basis = verification.basis || top.basis;
+        top.source_url = verification.source_url || top.source_url;
+        if(verification.notes){
+          result.notes = (result.notes ? result.notes + ' ' : '') + verification.notes;
+        }
+        result.candidates.sort((a, b) => {
+          const confDiff = confidenceRank(b.confidence) - confidenceRank(a.confidence);
+          if(confDiff !== 0) return confDiff;
+          return sponsorshipScore(b.email) - sponsorshipScore(a.email);
+        });
+      } else if(top.confidence === 'medium'){
+        top.confidence = 'low';
+        top.basis = (top.basis || '') + ' [Verification pass: could not confirm on official sources]';
+      }
+    }catch(_e){ /* keep original */ }
+    return result;
+  }
+
+  async function lookupCompany(row){
+    // Check cache
+    const cached = getCached(row.company, row.domainHint);
+    if(cached){
+      return { ...cached, _cached: true };
+    }
+
+    let result = rankSponsorshipCandidates(await callAnthropic(buildSponsorshipPrompt(row), 1500));
+    const top = result.candidates && result.candidates[0];
+    if(top && top.confidence !== 'high' && sponsorshipScore(top.email) >= 60){
+      result = rankSponsorshipCandidates(await verifyTopCandidate(row, result));
+    }
+
+    // Cache successful results
+    if(result && result.candidates){
+      setCache(cacheKey(row.company, row.domainHint), result);
+    }
+    return result;
+  }
+
+  // --- Queue with rate limiting ---
+  async function runQueue(){
+    running = true;
+    cancelled = false;
+    sessionStartTime = Date.now();
+    startBtn.disabled = true;
+    stopBtn.style.display = 'inline-block';
+    exportBtn.style.display = 'none';
+    exportJsonBtn.style.display = 'none';
+
+    const concurrency = parseInt(concurrencyInput.value, 10) || 2;
+    const startDelay = parseInt(startDelayInput.value, 10) || 500;
+    let idx = 0;
+
+    // Skip already-done rows on resume
+    while(idx < rows.length && (rows[idx].status === 'done' || rows[idx].status === 'error' || rows[idx].status === 'cached')){
+      idx++;
+    }
+
+    async function worker(){
+      while(idx < rows.length && !cancelled){
+        const myIdx = idx++;
+        const row = rows[myIdx];
+
+        // Skip if already resolved
+        if(row.status === 'done' || row.status === 'error' || row.status === 'cached'){
+          continue;
+        }
+
+        row.status = 'running';
+        updateRowDOM(row, myIdx);
+        updateStats();
+
+        try{
+          const result = await lookupCompany(row);
+          if(result._cached){
+            row.status = 'cached';
+            delete result._cached;
+          } else {
+            row.status = 'done';
+          }
+          row.result = result;
+          row.error = null;
+        }catch(e){
+          row.status = 'error';
+          row.error = e.message;
+          row.result = null;
+        }
+
+        updateRowDOM(row, myIdx);
+        updateStats();
+
+        // Rate limit delay between starts
+        if(startDelay > 0 && idx < rows.length){
+          await sleep(startDelay);
+        }
+      }
+    }
+
+    const workers = [];
+    for(let w = 0; w < concurrency; w++){
+      workers.push(worker());
+      if(w > 0) await sleep(startDelay); // stagger worker starts
+    }
+    await Promise.all(workers);
+
+    running = false;
+    startBtn.disabled = false;
+    stopBtn.style.display = 'none';
+    exportBtn.style.display = 'inline-block';
+    exportJsonBtn.style.display = 'inline-block';
+    clearSession();
+  }
+
+  startBtn.addEventListener('click', async () => {
+    try{
+      errorBanner.classList.remove('show');
+      warnBanner.classList.remove('show');
+
+      if(!apiKeyInput.value.trim()){
+        showError('Enter your Anthropic API key in the configuration panel.');
+        return;
+      }
+
+      const companyField = companyColSel.value;
+      const domainField = domainColSel.value;
+
+      // Deduplicate by company name
+      const seen = new Set();
+      rows = rawRows
+        .map(r => ({
+          company: (r[companyField] || '').toString().trim(),
+          domainHint: domainField ? (r[domainField] || '').toString().trim() : '',
+          status: 'pending',
+          result: null,
+          error: null
+        }))
+        .filter(r => {
+          if(r.company.length === 0) return false;
+          const key = r.company.toLowerCase();
+          if(seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
+      if(!rows.length){
+        showError('No valid company rows found. Check your selected column mapping.');
+        return;
+      }
+
+      resultsPanel.style.display = 'block';
+      exportBtn.style.display = 'none';
+      exportJsonBtn.style.display = 'none';
+      resultsBody.innerHTML = '';
+      rowEls.clear();
+      renderTable();
+
+      await runQueue();
+    }catch(e){
+      showError(e.message || 'An unexpected error occurred.');
+      running = false;
+      startBtn.disabled = false;
+      stopBtn.style.display = 'none';
+    }
+  });
+
+  stopBtn.addEventListener('click', function(){
+    cancelled = true;
+    stopBtn.style.display = 'none';
+    startBtn.disabled = false;
+    showWarn('Stopped by user.');
+  });
+
+  function exportCsv(){
+    if(!rows.length) return;
+    const headers = ['company','domain','confidence','email','role','notes','source_url','status'];
+    const csv = [
+      headers.join(','),
+      ...rows.map(r => {
+        const best = r.result && r.result.candidates && r.result.candidates[0];
+        const values = [
+          r.company,
+          (r.result && r.result.domain) || '',
+          (best && best.confidence) || '',
+          (best && best.email) || '',
+          (best && best.role) || '',
+          (r.result && r.result.notes) || '',
+          (best && best.source_url) || '',
+          r.status
+        ];
+        return values.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
+      })
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `quarry-results-${Date.now()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJson(){
+    if(!rows.length) return;
+    const data = rows.map(r => ({
+      company: r.company,
+      domain: (r.result && r.result.domain) || '',
+      status: r.status,
+      result: r.result || null,
+      error: r.error || null
+    }));
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `quarry-results-${Date.now()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  exportBtn.addEventListener('click', exportCsv);
+  exportJsonBtn.addEventListener('click', exportJson);
+
+  function init(){
+    loadConfig();
+    if(loadSession()){
+      document.getElementById('resumeBtn').style.display = 'inline-block';
+    }
+  }
+
+  document.getElementById('resumeBtn').addEventListener('click', async function(){
+    if(loadSession()){
+      showWarn('Resumed previous session. Click Start hunt to continue.');
+      this.style.display = 'none';
+    } else {
+      showError('No resumable session found.');
+    }
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
